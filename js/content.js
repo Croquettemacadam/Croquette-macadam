@@ -132,7 +132,7 @@ window.SITE_CONTENT = {
       title: "Nos photos",
       text: "Les photos de nos maraudes, prises par [Pauline Gobin](https://polinefolio.framer.website/), sont disponibles à l'impression. La vente et l'impression sont gérées par Polygone.",
       buttonLabel: "Voir et commander les photos",
-      url: "https://polygone.pixieset.com/croquettesandmacadam-com/",
+      url: "https://polinefolio.framer.website/",
       photos: [
         { src: "assets/img/vente-photo-1.jpg", alt: "Photo en vente", ratio: "4 / 3" },
         { src: "assets/img/vente-photo-2.jpg", alt: "Photo en vente", ratio: "4 / 3" }
