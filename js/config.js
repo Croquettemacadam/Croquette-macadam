@@ -24,7 +24,7 @@ window.SITE_CONFIG = {
   //   Les messages arrivent alors directement dans la boîte mail de l'asso.
   contactEndpoint: "https://formspree.io/f/xpppjdyz",
   // Option 2 (secours) : ouvre le logiciel de mail du visiteur avec le message prérempli.
-  contactEmail: "A_REMPLACER@exemple.fr",
+  contactEmail: "croquette.macadam@gmail.com",
 
   helloassoUrl: "https://www.helloasso.com/associations/croquette-macadam",
   instagramUrl: "https://www.instagram.com/croquette.et.macadam/"
