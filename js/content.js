@@ -157,7 +157,7 @@ window.SITE_CONTENT = {
       {
         date: "2026-09-27",
         title: "Maraude hebdomadaire",
-        text: "Nous y avons rencontrés 12 bénéficiaires et leurs 14 compagnons, à qui nous avons distribué 104kg de croquettes !",
+        text: "Nous y avons rencontrés 12 bénéficiaires et leurs 14 compagnons, à qui nous avons distribué 104kg de croquettes ! (Crédit photo : Pauline Gobin)",
         photos: [
           { src: "assets/img/maraude-2026-10-11-1.jpg", alt: "Maraude du 27 septembre" },
           { src: "assets/img/maraude-2026-10-11-2.jpg", alt: "Maraude du 27 septembre" }
