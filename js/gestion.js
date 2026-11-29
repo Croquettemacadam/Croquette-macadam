@@ -50,7 +50,7 @@
       '<label>Croquettes distribuées (kg)<input type="number" name="kibble_kg" min="0" step="any" value="'+esc(edit.kibble_kg==null?'0':edit.kibble_kg)+'" required></label>'+
       '<label>Laisses distribuées<input type="number" name="leashes" min="0" step="1" value="'+esc(edit.leashes==null?'0':edit.leashes)+'" required></label>'+
       '<label>Harnais distribués<input type="number" name="harnesses" min="0" step="1" value="'+esc(edit.harnesses==null?'0':edit.harnesses)+'" required></label>'+
-      '<label>Jouets distribués<input type="number" name="toys" min="0" step="1" value="'+esc(edit.toys==null?'0':edit.toys)+'" required></label></div>'+
+      '<label>Autres distribués<input type="number" name="autres" min="0" step="1" value="'+esc(edit.autres==null?'0':edit.autres)+'" required></label></div>'+
       '<div class="gestion-actions"><button class="btn" type="submit">'+(edit.id?'Enregistrer la correction':'Ajouter ce bilan')+'</button>'+(edit.id?'<button class="btn btn-ghost" type="button" data-cancel-edit>Annuler</button>':'')+'</div><p class="gestion-status" id="impact-status" role="status"></p></form></section>'+
       '<section class="gestion-panel"><h2>Historique des maraudes — '+state.year+'</h2><div class="gestion-list">'+history+'</div></section>';
   }
