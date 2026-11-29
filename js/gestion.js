@@ -35,22 +35,22 @@
   }
   function impactHtml() {
     var r=state.reports, totals=r.reduce(function(t,x){
-      t.maraudes+=Number(x.maraudes_count==null?1:x.maraudes_count); t.kg+=Number(x.kibble_kg||0); t.leashes+=Number(x.leashes||0); t.harnesses+=Number(x.harnesses||0); t.autres+=Number(x.autres||0); return t;
-    },{maraudes:0,kg:0,leashes:0,harnesses:0,autres:0});
+      t.maraudes+=Number(x.maraudes_count==null?1:x.maraudes_count); t.kg+=Number(x.kibble_kg||0); t.leashes+=Number(x.leashes||0); t.harnesses+=Number(x.harnesses||0); t.toys+=Number(x.toys||0); return t;
+    },{maraudes:0,kg:0,leashes:0,harnesses:0,toys:0});
     var edit=state.edit||{};
     var history=r.length ? r.map(function(x){
-      return '<article class="gestion-report"><div><strong>'+esc(fmtDate(x.date))+'</strong><p>'+n(x.maraudes_count==null?1:x.maraudes_count)+' maraude(s) · '+n(x.kibble_kg)+' kg de croquettes · '+n(x.leashes)+' laisses · '+n(x.harnesses)+' harnais · '+n(x.autres)+' autres'+'</p></div><button class="btn btn-ghost btn-sm" type="button" data-edit="'+esc(x.id)+'">Corriger</button></article>';
+      return '<article class="gestion-report"><div><strong>'+esc(fmtDate(x.date))+'</strong><p>'+n(x.maraudes_count==null?1:x.maraudes_count)+' maraude(s) · '+n(x.kibble_kg)+' kg de croquettes · '+n(x.leashes)+' laisses · '+n(x.harnesses)+' harnais · '+n(x.toys)+' jouets'+'</p></div><button class="btn btn-ghost btn-sm" type="button" data-edit="'+esc(x.id)+'">Corriger</button></article>';
     }).join('') : '<div class="gestion-empty">Aucun bilan enregistré pour '+state.year+'. Ajoute le premier bilan ci-dessous.</div>';
     return '<section class="gestion-panel"><h2>Bilan de l’impact</h2><p class="gestion-help">Les totaux additionnent les bilans enregistrés pour l’année choisie. Chaque maraude doit avoir sa propre ligne.</p>'+
       '<div class="gestion-grid"><label>Année affichée<select id="impact-year">'+Array.from({length:8},function(_,i){return new Date().getFullYear()+1-i;}).map(function(y){return '<option value="'+y+'" '+(y===Number(state.year)?'selected':'')+'>'+y+'</option>';}).join('')+'</select></label>'+
-      '<div><strong>Totaux enregistrés en '+state.year+'</strong><p class="gestion-help">'+n(totals.maraudes)+' maraudes · '+n(totals.kg)+' kg · '+n(totals.leashes)+' laisses · '+n(totals.harnesses)+' harnais · '+n(totals.autres)+' autres</p></div></div></section>'+
+      '<div><strong>Totaux enregistrés en '+state.year+'</strong><p class="gestion-help">'+n(totals.maraudes)+' maraudes · '+n(totals.kg)+' kg · '+n(totals.leashes)+' laisses · '+n(totals.harnesses)+' harnais · '+n(totals.toys)+' jouets</p></div></div></section>'+
       '<section class="gestion-panel"><h2>'+(edit.id?'Corriger un bilan':'Ajouter le bilan d’une maraude')+'</h2>'+
       '<form class="gestion-form" id="impact-form"><input type="hidden" name="report_id" value="'+esc(edit.id||'')+'">'+
       '<div class="gestion-grid"><label>Date de la maraude / période<input type="date" name="date" required value="'+esc(edit.date||today())+'"></label><label>Nombre de maraudes couvertes<input type="number" name="maraudes_count" min="0" step="1" value="'+esc(edit.maraudes_count==null?'1':edit.maraudes_count)+'" required></label>'+
       '<label>Croquettes distribuées (kg)<input type="number" name="kibble_kg" min="0" step="any" value="'+esc(edit.kibble_kg==null?'0':edit.kibble_kg)+'" required></label>'+
       '<label>Laisses distribuées<input type="number" name="leashes" min="0" step="1" value="'+esc(edit.leashes==null?'0':edit.leashes)+'" required></label>'+
       '<label>Harnais distribués<input type="number" name="harnesses" min="0" step="1" value="'+esc(edit.harnesses==null?'0':edit.harnesses)+'" required></label>'+
-      '<label>Autres distribués<input type="number" name="autres" min="0" step="1" value="'+esc(edit.autres==null?'0':edit.autres)+'" required></label></div>'+
+      '<label>Jouets distribués<input type="number" name="toys" min="0" step="1" value="'+esc(edit.toys==null?'0':edit.toys)+'" required></label></div>'+
       '<div class="gestion-actions"><button class="btn" type="submit">'+(edit.id?'Enregistrer la correction':'Ajouter ce bilan')+'</button>'+(edit.id?'<button class="btn btn-ghost" type="button" data-cancel-edit>Annuler</button>':'')+'</div><p class="gestion-status" id="impact-status" role="status"></p></form></section>'+
       '<section class="gestion-panel"><h2>Historique des maraudes — '+state.year+'</h2><div class="gestion-list">'+history+'</div></section>';
   }
@@ -120,7 +120,7 @@
       ev.preventDefault(); var f=ev.target, st=document.getElementById('impact-status'), btn=f.querySelector('[type=submit]'); btn.disabled=true;
       try {
         var vals={id:f.elements.report_id.value||null,date:f.elements.date.value,maraudes_count:f.elements.maraudes_count.value,kibble_kg:f.elements.kibble_kg.value,
-          leashes:f.elements.leashes.value,harnesses:f.elements.harnesses.value,autres:f.elements.autres.value};
+          leashes:f.elements.leashes.value,harnesses:f.elements.harnesses.value,toys:f.elements.toys.value};
         state.lastSave='envoi…'; await B.saveImpactReport(vals); state.lastSave='OK à '+new Date().toLocaleTimeString('fr-FR'); state.year=Number(vals.date.slice(0,4)); state.edit=null; CM.toast('Bilan enregistré. Les totaux sont recalculés.'); await refreshImpact();
       } catch(e){state.lastSave='ÉCHEC'; st.innerHTML='<strong style="color:#b00020">Échec : '+esc(e.message)+'</strong>';alert('Le bilan n’a PAS été enregistré :\n'+e.message);CM.toast('Erreur : '+e.message);console.error(e);btn.disabled=false;}
     }
