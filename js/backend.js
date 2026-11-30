@@ -391,7 +391,7 @@ async uploadPhoto(file) {
       async listUsers() { return (await this.accountAction('list')).users || []; },
       async createUser(u) { return this.accountAction('create', { username: u.username, display_name: u.name, role: u.role, password: u.code }); },
       async updateUser(u) { return this.accountAction('update', u); },
-      async deleteUser(username) { return this.accountAction('deactivate', { username: username }); },
+      async deleteUser(username) { return this.accountAction('delete', { username: username }); },
       async resetCode(username, code) { return this.accountAction('reset-password', { username: username, password: code }); },
       async changeOwnPassword(currentPassword, newPassword) {
         await this.accountAction('change-own-password', { current_password: currentPassword, new_password: newPassword });

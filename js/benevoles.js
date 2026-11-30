@@ -174,7 +174,7 @@
           return '<div class="row" style="border-bottom:1px solid var(--line);padding:10px 0"><span><strong>' + esc(x.username) + '</strong> : ' + esc(x.name) + ' <span class="muted">(' + esc(CM.ROLE_LABEL[x.role]) + (x.is_active === false ? ' · désactivé' : '') + ')</span></span>' +
             '<span class="actions-row" style="margin:0"><button class="btn btn-ghost btn-sm" type="button" data-act="edituser" data-u="' + esc(x.username) + '">Modifier</button>' +
             '<button class="btn btn-ghost btn-sm" type="button" data-act="resetcode" data-u="' + esc(x.username) + '">' + (x.is_active === false ? 'Réactiver et réinitialiser' : 'Réinitialiser le mot de passe') + '</button>' +
-            (x.is_active === false ? '' : '<button class="btn btn-danger btn-sm" type="button" data-act="deluser" data-u="' + esc(x.username) + '">Désactiver</button>') + '</span></div>';
+            '<button class="btn btn-danger btn-sm" type="button" data-act="deluser" data-u="' + esc(x.username) + '">Supprimer</button>' + '</span></div>';
         }).join('') : '<p class="muted">Aucun compte trouvé.</p>') +
         (state.resetTarget ? '<h4 style="margin:20px 0 10px">Nouveau mot de passe provisoire pour ' + esc(state.resetTarget) + '</h4>' +
           '<form class="form" data-form="resetpassword"><label><span class="req">Nouveau mot de passe (12 caractères minimum)</span><input name="code" type="password" required minlength="12" autocomplete="new-password"></label>' +
@@ -276,7 +276,7 @@
       else if (act === 'allmonth') { state.sel = null; paint(); }
       else if (act === 'unreg') { await B.removeRegistration(t.dataset.event); CM.toast('Désinscription enregistrée.'); await refresh(); }
       else if (act === 'delevent') { if (confirm('Supprimer cet événement et ses inscriptions ?')) { await B.deleteEvent(t.dataset.id); await refresh(); } }
-      else if (act === 'deluser') { if (confirm('Désactiver le compte « ' + t.dataset.u + ' » ? La personne ne pourra plus se connecter.')) { await B.deleteUser(t.dataset.u); CM.toast('Compte désactivé.'); await refresh(); } }
+      else if (act === 'deluser') { if (confirm('Supprimer définitivement le compte « ' + t.dataset.u + ' » ? Cette action est irréversible : la personne ne pourra plus se connecter et ses inscriptions aux événements seront effacées.')) { await B.deleteUser(t.dataset.u); CM.toast('Compte supprimé.'); await refresh(); } }
       else if (act === 'edituser') {
         var target = state.users.find(function (x) { return x.username === t.dataset.u; });
         if (target) {
