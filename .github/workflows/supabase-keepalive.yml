@@ -1,0 +1,53 @@
+name: Garder Supabase éveillé
+
+on:
+  schedule:
+    - cron: '23 2 * * *'   # tous les jours à 02h23 UTC, donc la nuit en France
+  workflow_dispatch:        # permet aussi de le lancer à la main
+
+permissions:
+  contents: write           # nécessaire pour la dernière étape (activité du dépôt)
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code du site
+        uses: actions/checkout@v4
+
+      - name: Faire quelques requêtes de lecture sur Supabase
+        run: |
+          URL=$(grep -oE 'supabaseUrl:[[:space:]]*"[^"]+"' js/config.js | head -1 | cut -d'"' -f2)
+          KEY=$(grep -oE 'supabaseAnonKey:[[:space:]]*"[^"]+"' js/config.js | head -1 | cut -d'"' -f2)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "Adresse ou clé Supabase introuvable dans js/config.js"
+            exit 1
+          fi
+          HEADERS=(-H "apikey: $KEY")
+          case "$KEY" in eyJ*) HEADERS+=(-H "Authorization: Bearer $KEY") ;; esac
+          FAIL=0
+          for TABLE in impact_reports site_photos maraudes; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" "${HEADERS[@]}" "$URL/rest/v1/$TABLE?select=*&limit=1")
+            echo "$TABLE -> HTTP $CODE"
+            if [ "$CODE" != "200" ]; then FAIL=1; fi
+          done
+          exit $FAIL
+
+      # GitHub désactive les tâches planifiées d'un dépôt public après 60 jours sans activité.
+      # Si le dernier changement date de 40 jours ou plus, on en crée un tout petit (une date dans un fichier).
+      - name: Garder le dépôt actif (évite la désactivation après 60 jours)
+        if: always()
+        run: |
+          LAST=$(git log -1 --format=%ct)
+          NOW=$(date +%s)
+          DAYS=$(( (NOW - LAST) / 86400 ))
+          echo "Dernière activité dans le dépôt : il y a $DAYS jour(s)"
+          if [ "$DAYS" -ge 40 ]; then
+            mkdir -p .github
+            date -u +"Activité automatique du %Y-%m-%d" > .github/keepalive.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/keepalive.txt
+            git commit -m "Activité automatique (garde le robot Supabase actif)"
+            git push
+          fi
