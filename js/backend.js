@@ -116,12 +116,12 @@
 
       async listEvents() { need.apply(null, ROLES); return db.events.slice(); },
       async createEvent(e) {
-        need('admin', 'president');
+        need('photographe', 'admin', 'president');
         db.events.push({ id: uid(), date: e.date, time: e.time || '', kind: e.kind || 'maraude', title: e.title, place: e.place || '', capacity: e.capacity || null, description: e.description || '' });
         persist();
       },
       async deleteEvent(id) {
-        need('admin', 'president');
+        need('photographe', 'admin', 'president');
         db.events = db.events.filter(function (e) { return e.id !== id; });
         db.regs = db.regs.filter(function (r) { return r.event_id !== id; });
         persist();
@@ -164,7 +164,7 @@
           .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
       },
       async saveImpactReport(report) {
-        need('admin', 'president');
+        need('photographe', 'admin', 'president');
         var row = { id: report.id || uid(), date: report.date, maraudes_count: Number(report.maraudes_count == null ? 1 : report.maraudes_count), kibble_kg: Number(report.kibble_kg || 0),
           leashes: Number(report.leashes || 0), harnesses: Number(report.harnesses || 0),
           toys: Number(report.toys || 0), updated_at: new Date().toISOString() };

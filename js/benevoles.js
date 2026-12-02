@@ -41,12 +41,12 @@
   /* ---------- Chargement des données selon l'onglet ---------- */
   async function loadTab() {
     var u = B.user();
-    if (state.tab === 'admin' && u.role !== 'admin' && u.role !== 'president') state.tab = 'calendrier';
+    if (state.tab === 'admin' && u.role !== 'admin' && u.role !== 'president' && u.role !== 'photographe') state.tab = 'calendrier';
     if (state.tab === 'calendrier' || state.tab === 'admin') {
       var r = await Promise.all([B.listEvents(), B.listRegistrations()]);
       state.events = r[0]; state.regs = r[1];
     }
-    if (state.tab === 'admin' && B.canManageAccounts) state.users = await B.listUsers();
+    if (state.tab === 'admin' && B.canManageAccounts && (u.role === 'admin' || u.role === 'president')) state.users = await B.listUsers();
     if (state.tab === 'fiches') state.fiches = await B.listFiches();
   }
 
@@ -88,6 +88,7 @@
     var tabs = [['calendrier', 'Calendrier']];
     tabs.push(['fiches', 'Fiches bénéficiaires']);
     if (u.role === 'admin' || u.role === 'president') tabs.push(['admin', 'Administration']);
+    else if (u.role === 'photographe') tabs.push(['admin', 'Événements']);
     var extra = (u.role === 'photographe' || u.role === 'admin' || u.role === 'president')
       ? '<a class="btn btn-ghost btn-sm" href="maraudes.html">Gérer les photos des maraudes</a>' : '';
     var body = state.tab === 'admin' ? adminHtml() : state.tab === 'fiches' ? fichesHtml() : calendarHtml(u);
@@ -167,7 +168,7 @@
     var current = B.user();
     var allowedRoles = current.role === 'president' ? B.ROLES : ['benevole', 'photographe', 'admin'];
     var roleOpts = allowedRoles.map(function (r) { return '<option value="' + r + '">' + esc(CM.ROLE_LABEL[r]) + '</option>'; }).join('');
-    var accounts = B.canManageAccounts
+    var accounts = (B.canManageAccounts && (current.role === 'admin' || current.role === 'president'))
       ? '<section class="panel"><h3>Gestion des comptes</h3>' +
         '<p class="muted">Création et gestion réservées au président et aux administrateurs. Le mot de passe provisoire doit être transmis individuellement au bénévole.</p>' +
         (state.users.length ? state.users.map(function (x) {
