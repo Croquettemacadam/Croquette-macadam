@@ -201,21 +201,21 @@
 
       async listFiches() { need.apply(null, ROLES); return db.fiches.slice(); },
       async saveFiche(f) {
-        need('president');
+        need('admin', 'president');
         var row = Object.assign({}, f, { id: f.id || uid(), updated_at: new Date().toISOString() });
         var i = db.fiches.findIndex(function (x) { return x.id === row.id; });
         if (i >= 0) db.fiches[i] = row; else db.fiches.push(row);
         persist();
       },
       async deleteFiche(id) {
-        need('president');
+        need('admin', 'president');
         db.fiches = db.fiches.filter(function (x) { return x.id !== id; });
         persist();
       },
 
       demoAccounts: [
-        { username: 'president', code: 'president-demo', label: 'Président : tout (événements, comptes, photos, fiches)' },
-        { username: 'admin', code: 'admin-demo', label: 'Administrateur : événements + comptes' },
+        { username: 'president', code: 'president-demo', label: 'Président : tout (événements, comptes, photos, fiches, bilans)' },
+        { username: 'admin', code: 'admin-demo', label: 'Administrateur : mêmes droits que le président' },
         { username: 'photo', code: 'photo-demo', label: 'Photographe : photos des maraudes' },
         { username: 'benevole1', code: 'benevole-demo', label: 'Bénévole : calendrier + fiches (lecture)' }
       ],
@@ -413,7 +413,7 @@ async uploadPhoto(file) {
     /* Photo d'une fiche : réduite puis stockée dans la fiche elle-même (protégée comme la fiche). */
     fichePhoto: async function (file) {
       var u = adapter.user();
-      if (!u || u.role !== 'president') throw new Error('Réservé au président.');
+      if (!u || (u.role !== 'president' && u.role !== 'admin')) throw new Error('Réservé au président et aux administrateurs.');
       return blobToDataUrl(await compressImage(file, 700, 0.75));
     }
   });

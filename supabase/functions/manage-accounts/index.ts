@@ -34,7 +34,8 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: 'Requête invalide.' }, 400); }
   const action = String(body.action || '');
-  const isPresident = caller.role === 'president';
+  // L'administrateur a les mêmes droits que le président (y compris sur le compte du président).
+  const isPresident = ['president', 'admin'].includes(caller.role);
 
   // Le changement de mot de passe personnel est accessible à chaque utilisateur connecté.
   // Le drapeau obligatoire est conservé dans profiles, non dans user_metadata modifiable par le client.

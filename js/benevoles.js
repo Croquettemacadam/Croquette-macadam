@@ -1,5 +1,5 @@
 /* Page Bénévoles : équipe, événements publics, espace connecté
-   (calendrier d'inscription, administration, fiches du président). */
+   (calendrier d'inscription, administration, fiches du président et des administrateurs). */
 (function () {
   'use strict';
   var CM = window.CM, C = CM.C, esc = CM.esc, B = window.Backend, BC = C.benevoles;
@@ -166,7 +166,7 @@
     }).join('') : '<p class="muted">Aucun événement à venir.</p>';
 
     var current = B.user();
-    var allowedRoles = current.role === 'president' ? B.ROLES : ['benevole', 'photographe', 'admin'];
+    var allowedRoles = (current.role === 'president' || current.role === 'admin') ? B.ROLES : ['benevole', 'photographe', 'admin'];
     var roleOpts = allowedRoles.map(function (r) { return '<option value="' + r + '">' + esc(CM.ROLE_LABEL[r]) + '</option>'; }).join('');
     var accounts = (B.canManageAccounts && (current.role === 'admin' || current.role === 'president'))
       ? '<section class="panel"><h3>Gestion des comptes</h3>' +
@@ -207,7 +207,7 @@
       '<section class="panel"><h3>Textes et photos du site</h3><p class="muted" style="margin:0">Les textes, photos, chiffres et informations légales se modifient dans <code>js/content.js</code> et le dossier <code>assets/img/</code> sur GitHub (voir README).</p></section>';
   }
 
-  /* ---------- Fiches (lecture pour tous, modification par le président) ---------- */
+  /* ---------- Fiches (lecture pour tous, modification par le président et les administrateurs) ---------- */
   var FICHE_FIELDS = [['personne', 'Prénom ou pseudo de la personne'], ['animal', "Nom de l'animal"], ['espece', 'Espèce'], ['besoins', 'Besoins'], ['suivi_veto', 'Suivi vétérinaire'], ['derniere_maraude', 'Dernière maraude'], ['secteur', 'Secteur général (jamais le lieu exact)'], ['notes', 'Notes']];
 
   function ficheCard(f) {
@@ -228,11 +228,11 @@
       return !q || [f.personne, f.animal, f.espece, f.secteur].join(' ').toLowerCase().indexOf(q) >= 0;
     });
   }
-  /* Tous les comptes connectés lisent les fiches ; seul le président les modifie (et le serveur le vérifie aussi). */
-  function canEditFiches() { var u = B.user(); return !!u && u.role === 'president'; }
+  /* Tous les comptes connectés lisent les fiches ; seuls le président et les administrateurs les modifient (et le serveur le vérifie aussi). */
+  function canEditFiches() { var u = B.user(); return !!u && (u.role === 'president' || u.role === 'admin'); }
   function fichesHtml() { return canEditFiches() ? fichesEditHtml() : fichesReadHtml(); }
   function fichesReadHtml() {
-    return '<div class="notice"><strong>Informations confidentielles.</strong> Ces fiches sont réservées aux bénévoles de l\'association : ne les copie pas, ne les partage pas, ne prends pas de photo de l\'écran. Seul le président peut les modifier.</div>' +
+    return '<div class="notice"><strong>Informations confidentielles.</strong> Ces fiches sont réservées aux bénévoles de l\'association : ne les copie pas, ne les partage pas, ne prends pas de photo de l\'écran. Seuls le président et les administrateurs peuvent les modifier.</div>' +
       '<section class="panel"><div class="row"><h3>Fiches (' + state.fiches.length + ')</h3><label style="min-width:240px"><span class="sr-only">Rechercher</span><input type="search" name="q" placeholder="Rechercher…" value="' + esc(state.q) + '"></label></div>' +
       '<div id="fiche-list">' + (filteredFiches().map(ficheCard).join('') || '<p class="muted">Aucune fiche.</p>') + '</div></section>';
   }
@@ -282,7 +282,7 @@
         var target = state.users.find(function (x) { return x.username === t.dataset.u; });
         if (target) {
           var newName = prompt('Nom affiché :', target.name); if (newName === null) return;
-          var roleChoices = B.user().role === 'president' ? B.ROLES : ['benevole','photographe','admin'];
+          var roleChoices = (B.user().role === 'president' || B.user().role === 'admin') ? B.ROLES : ['benevole','photographe','admin'];
           var newRole = prompt('Rôle (' + roleChoices.join(', ') + ') :', target.role); if (newRole === null) return;
           await B.updateUser({ username: target.username, display_name: newName.trim(), role: newRole });
           CM.toast('Compte mis à jour.'); await refresh();
