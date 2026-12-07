@@ -55,7 +55,7 @@
           {value:total.kg,label:'kg de croquettes distribués'},
           {value:total.leashes,label:'laisses distribuées'},
           {value:total.harnesses,label:'harnais distribués'},
-          {value:total.toys,label:'autres distribués'}
+          {value:total.toys,label:'autres distribués (anti-puces, jouets, etc)'}
         ];
         counters.innerHTML = values.map(function(c){
           return '<div class="counter"><span class="num" data-count="'+Number(c.value)+'">0</span><span class="lab">'+esc(c.label)+'</span></div>';
