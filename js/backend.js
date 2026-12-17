@@ -163,6 +163,11 @@
         return db.impactReports.filter(function (x) { return !year || String(x.date).slice(0, 4) === String(year); })
           .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
       },
+      async listImpactYears() {
+        var seen = {};
+        db.impactReports.forEach(function (x) { var y = Number(String(x.date).slice(0, 4)); if (y) seen[y] = true; });
+        return Object.keys(seen).map(Number).sort(function (a, b) { return b - a; });
+      },
       async saveImpactReport(report) {
         need('photographe', 'admin', 'president');
         var row = { id: report.id || uid(), date: report.date, maraudes_count: Number(report.maraudes_count == null ? 1 : report.maraudes_count), kibble_kg: Number(report.kibble_kg || 0),
@@ -296,9 +301,13 @@
 
       async listEvents() { return ck(await sb.from('events').select('*').order('date')); },
       async createEvent(e) {
-        ck(await sb.from('events').insert({ date: e.date, time: e.time || null, kind: e.kind || 'maraude', title: e.title, place: e.place || null, capacity: e.capacity || null, description: e.description || null }));
+        var made = ck(await sb.from('events').insert({ date: e.date, time: e.time || null, kind: e.kind || 'maraude', title: e.title, place: e.place || null, capacity: e.capacity || null, description: e.description || null }).select());
+        if (!made || !made.length) throw new Error('Ajout refusé par Supabase : ton compte n’a pas le droit de créer des événements (as-tu exécuté la migration SQL 20261201 pour le photographe ?).');
       },
-      async deleteEvent(id) { ck(await sb.from('events').delete().eq('id', id)); },
+      async deleteEvent(id) {
+        var gone = ck(await sb.from('events').delete().eq('id', id).select());
+        if (!gone || !gone.length) throw new Error('Suppression refusée par Supabase : ton compte n’a pas le droit de supprimer les événements (as-tu exécuté la migration SQL 20261201 pour le photographe ?), ou l’événement n’existe plus.');
+      },
       async listRegistrations() { return ck(await sb.from('registrations').select('event_id,user_id,display_name,note')); },
       async setRegistration(eventId, note) {
         ck(await sb.from('registrations').upsert({ event_id: eventId, user_id: me.id, display_name: me.name, note: note || '' }, { onConflict: 'event_id,user_id' }));
@@ -314,7 +323,17 @@
         else ck(await sb.from('maraudes').insert(row));
       },
       async deleteMaraude(id) { ck(await sb.from('maraudes').delete().eq('id', id)); },
-            async listImpactReports(year) {
+      async listImpactYears() {
+        var seen = {}, from = 0, size = 1000;
+        for (;;) {
+          var rows = ck(await sb.from('impact_reports').select('date').order('date', { ascending: false }).range(from, from + size - 1)) || [];
+          rows.forEach(function (r) { var y = Number(String(r.date).slice(0, 4)); if (y) seen[y] = true; });
+          if (rows.length < size) break;
+          from += size;
+        }
+        return Object.keys(seen).map(Number).sort(function (a, b) { return b - a; });
+      },
+      async listImpactReports(year) {
         var q = sb.from('impact_reports').select('*').order('date', { ascending: false });
         if (year) q = q.gte('date', String(year) + '-01-01').lte('date', String(year) + '-12-31');
         return ck(await q);

@@ -26,7 +26,7 @@
           '<button class="btn btn-danger btn-sm" data-act="del" data-id="' + esc(m.id) + '">Supprimer</button></div>' : '';
       return '<article class="maraude"><p class="date">' + esc(CM.fmtDate(m.date)) + '</p>' +
         (m.title ? '<h2>' + esc(m.title) + '</h2>' : '') +
-        (m.text ? '<p class="lead">' + esc(m.text) + '</p>' : '') +
+        (m.text ? '<p class="lead">' + CM.rich(m.text) + '</p>' : '') +
         '<div class="gallery masonry">' + m.photos.map(function (p) { return CM.photoFigure(p, { ratio: 'auto' }); }).join('') + '</div>' + tools + '</article>';
     }).join('');
   }

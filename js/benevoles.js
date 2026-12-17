@@ -165,6 +165,17 @@
         '<button class="btn btn-danger btn-sm" type="button" data-act="delevent" data-id="' + esc(e.id) + '">Supprimer</button></div>';
     }).join('') : '<p class="muted">Aucun événement à venir.</p>';
 
+    var pastEvents = state.events.filter(function (e) { return e.date < today; })
+      .sort(function (a, b) { return (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')); });
+    var pastList = pastEvents.length
+      ? '<details style="margin-top:18px"><summary><strong>Événements passés (' + pastEvents.length + ')</strong></summary>' +
+        '<div style="margin:10px 0"><button class="btn btn-danger btn-sm" type="button" data-act="delpast">Supprimer tous les événements passés</button></div>' +
+        pastEvents.map(function (e) {
+          return '<div class="row" style="border-bottom:1px solid var(--line);padding-bottom:10px"><span>' + esc(CM.fmtDate(e.date)) + (e.time ? ' ' + esc(e.time) : '') + ' : <strong>' + esc(e.title) + '</strong></span> ' +
+            '<button class="btn btn-danger btn-sm" type="button" data-act="delevent" data-id="' + esc(e.id) + '">Supprimer</button></div>';
+        }).join('') + '</details>'
+      : '';
+
     var current = B.user();
     var allowedRoles = (current.role === 'president' || current.role === 'admin') ? B.ROLES : ['benevole', 'photographe', 'admin'];
     var roleOpts = allowedRoles.map(function (r) { return '<option value="' + r + '">' + esc(CM.ROLE_LABEL[r]) + '</option>'; }).join('');
@@ -203,7 +214,7 @@
       '<form class="form" data-form="sundays"><div class="grid2"><label>Nombre de semaines<input type="number" name="weeks" min="1" max="52" value="8"></label>' +
       '<label>Heure<input type="time" name="time"></label></div><label>Lieu<input name="place"></label>' +
       '<div><button class="btn btn-ghost btn-sm" type="submit">Générer les dimanches</button></div></form>' +
-      '<h4 style="margin:24px 0 10px">À venir</h4>' + evList + '</section>' + accounts + reset +
+      '<h4 style="margin:24px 0 10px">À venir</h4>' + evList + pastList + '</section>' + accounts + reset +
       '<section class="panel"><h3>Textes et photos du site</h3><p class="muted" style="margin:0">Les textes, photos, chiffres et informations légales se modifient dans <code>js/content.js</code> et le dossier <code>assets/img/</code> sur GitHub (voir README).</p></section>';
   }
 
@@ -277,6 +288,13 @@
       else if (act === 'allmonth') { state.sel = null; paint(); }
       else if (act === 'unreg') { await B.removeRegistration(t.dataset.event); CM.toast('Désinscription enregistrée.'); await refresh(); }
       else if (act === 'delevent') { if (confirm('Supprimer cet événement et ses inscriptions ?')) { await B.deleteEvent(t.dataset.id); await refresh(); } }
+      else if (act === 'delpast') {
+        var oldOnes = state.events.filter(function (e) { return e.date < ymd(new Date()); });
+        if (oldOnes.length && confirm('Supprimer les ' + oldOnes.length + ' événement(s) passé(s) et leurs inscriptions ? Cette action est irréversible.')) {
+          for (var k = 0; k < oldOnes.length; k++) { await B.deleteEvent(oldOnes[k].id); }
+          CM.toast(oldOnes.length + ' événement(s) passé(s) supprimé(s).'); await refresh();
+        }
+      }
       else if (act === 'deluser') { if (confirm('Supprimer définitivement le compte « ' + t.dataset.u + ' » ? Cette action est irréversible : la personne ne pourra plus se connecter et ses inscriptions aux événements seront effacées.')) { await B.deleteUser(t.dataset.u); CM.toast('Compte supprimé.'); await refresh(); } }
       else if (act === 'edituser') {
         var target = state.users.find(function (x) { return x.username === t.dataset.u; });
@@ -294,7 +312,7 @@
       else if (act === 'editfiche') { state.editFiche = state.fiches.find(function (f) { return f.id === t.dataset.id; }); paint(); window.scrollTo({ top: root.offsetTop - 90, behavior: 'smooth' }); }
       else if (act === 'newfiche') { state.editFiche = null; paint(); }
       else if (act === 'delfiche') { if (confirm('Supprimer cette fiche définitivement ?')) { await B.deleteFiche(t.dataset.id); await refresh(); } }
-    } catch (e) { CM.toast(e.message); }
+    } catch (e) { CM.toast(e.message); alert('Action impossible :\n' + e.message); console.error(e); }
   });
 
   root.addEventListener('submit', async function (ev) {
@@ -341,7 +359,7 @@
         state.editFiche = null; CM.toast('Fiche enregistrée.');
       }
       await refresh();
-    } catch (e) { CM.toast(e.message); }
+    } catch (e) { CM.toast(e.message); alert('Action impossible :\n' + e.message); console.error(e); }
   });
 
   root.addEventListener('input', function (ev) {

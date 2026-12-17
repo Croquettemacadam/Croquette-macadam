@@ -34,10 +34,7 @@
     yearPicker.className = 'impact-year-picker';
     yearPicker.innerHTML = 'Année <select aria-label="Année du bilan"></select>';
     var select = yearPicker.querySelector('select');
-    for (var yy = new Date().getFullYear() + 1; yy >= 2025; yy--) {
-      var opt = document.createElement('option'); opt.value = yy; opt.textContent = yy;
-      if (yy === impactYear) opt.selected = true; select.appendChild(opt);
-    }
+    yearPicker.style.display = 'none'; /* affiché dès qu'au moins une année a un bilan */
     counters.parentNode.insertBefore(yearPicker, counters);
     async function loadImpactYear() {
       var year = Number(select.value);
@@ -66,8 +63,29 @@
         console.error(e);
       }
     }
+    /* Le menu ne propose que les années où au moins un bilan a été enregistré. */
+    async function initImpact() {
+      counters.innerHTML = '<p class="muted">Chargement des chiffres…</p>';
+      var years = [], thisYear = new Date().getFullYear();
+      try {
+        await CM.ready;
+        years = await window.Backend.listImpactYears();
+      } catch (e) { console.error(e); years = [thisYear]; }
+      if (!years.length) {
+        if (titleNode) titleNode.textContent = 'Notre impact';
+        counters.innerHTML = '<p class="muted">Les chiffres de nos maraudes seront publiés prochainement.</p>';
+        return;
+      }
+      impactYear = years.indexOf(thisYear) >= 0 ? thisYear : years[0];
+      years.forEach(function (y) {
+        var opt = document.createElement('option'); opt.value = y; opt.textContent = y;
+        if (y === impactYear) opt.selected = true; select.appendChild(opt);
+      });
+      yearPicker.style.display = '';
+      loadImpactYear();
+    }
     select.addEventListener('change', loadImpactYear);
-    loadImpactYear();
+    initImpact();
   }
 
   /* Formulaire de contact */
