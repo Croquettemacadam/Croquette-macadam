@@ -42,7 +42,7 @@
       return '<article class="gestion-report"><div><strong>'+esc(fmtDate(x.date))+'</strong><p>'+n(x.maraudes_count==null?1:x.maraudes_count)+' maraude(s) · '+n(x.kibble_kg)+' kg de croquettes · '+n(x.leashes)+' laisses · '+n(x.harnesses)+' harnais · '+n(x.toys)+' Autres distribués (anti-puces, jouets, etc)'+'</p></div><button class="btn btn-ghost btn-sm" type="button" data-edit="'+esc(x.id)+'">Corriger</button></article>';
     }).join('') : '<div class="gestion-empty">Aucun bilan enregistré pour '+state.year+'. Ajoute le premier bilan ci-dessous.</div>';
     return '<section class="gestion-panel"><h2>Bilan de l’impact</h2><p class="gestion-help">Les totaux additionnent les bilans enregistrés pour l’année choisie. Chaque maraude doit avoir sa propre ligne.</p>'+
-      '<div class="gestion-grid"><label>Année affichée<select id="impact-year">'+Array.from({length:8},function(_,i){return new Date().getFullYear()+1-i;}).map(function(y){return '<option value="'+y+'" '+(y===Number(state.year)?'selected':'')+'>'+y+'</option>';}).join('')+'</select></label>'+
+      '<div class="gestion-grid"><label>Année affichée<select id="impact-year">'+yearList().map(function(y){return '<option value="'+y+'" '+(y===Number(state.year)?'selected':'')+'>'+y+'</option>';}).join('')+'</select></label>'+
       '<div><strong>Totaux enregistrés en '+state.year+'</strong><p class="gestion-help">'+n(totals.maraudes)+' maraudes · '+n(totals.kg)+' kg · '+n(totals.leashes)+' laisses · '+n(totals.harnesses)+' harnais · '+n(totals.toys)+' Autres distribués (anti-puces, jouets, etc)</p></div></div></section>'+
       '<section class="gestion-panel"><h2>'+(edit.id?'Corriger un bilan':'Ajouter le bilan d’une maraude')+'</h2>'+
       '<form class="gestion-form" id="impact-form"><input type="hidden" name="report_id" value="'+esc(edit.id||'')+'">'+
@@ -85,6 +85,8 @@
     root.innerHTML='<div class="gestion-shell"><div class="gestion-intro"><p>Connecté : <strong>'+esc(u.name)+'</strong> · '+esc(CM.ROLE_LABEL[u.role]||'')+'</p><p class="gestion-help">Les outils sont séparés par onglet pour garder cet espace clair et facile à utiliser.</p></div>'+
       tabsHtml()+(state.tab==='impact'&&canImpact()?impactHtml():(state.tab==='photos'?photosHtml():eventHtml()))+'</div>';
   }
+  /* Années proposées : de 2018 (début de l'association) à dans 10 ans ; l'année affichée y figure toujours. */
+  function yearList(){var now=new Date().getFullYear(),cur=Number(state.year)||now,max=Math.max(now+10,cur),min=Math.min(2018,cur),a=[];for(var y=max;y>=min;y--)a.push(y);return a;}
   async function refreshImpact() { state.reports=await B.listImpactReports(state.year); render(); }
   root.addEventListener('click',async function(ev){
     var rs=ev.target.closest('[data-photo-reset]');
