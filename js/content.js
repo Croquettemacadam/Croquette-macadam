@@ -208,7 +208,7 @@ window.SITE_CONTENT = {
        "Les messages sont automatiquement transmis et traités via la messagerie électronique de l'association. Ils sont conservés pendant la durée nécessaire au traitement de votre demande, puis supprimés dans un délai maximum de 12 mois à compter du dernier échange.",
        "Vous pouvez demander l'accès, la rectification, la limitation, ou la suppression de vos données en écrivant à l'adresse mail croquette.macadam@gmail.com conformément au Réglement Général sur la Protection des Données (RGPD) et à la loi Informatique et Libertés.",
        "Hébergement du site : GitHub Pages (GitHub, Inc/Microsoft).",
-       "Messagerie électronique : Gmail (Google Ireland Limited/Google LLC) pour la réception et la traitement des messages envoyés via le fomrulaire.",
+       "Messagerie électronique : Gmail (Google Ireland Limited/Google LLC) ainsi que Formspree, Inc. pour la réception et la traitement des messages envoyés via le fomrulaire.",
        "Note sur les transferts hors Union Européenne : L'utilisation des services de GitHub et Google peut impliquer un transfert de données techniques ou de correspondances vers les Etats-Unis. Ces prestataires encadrent ces transferts par des clauses contractuelles types et le cadre de protection des données UE-Etats-Unis (Data Privacy Framework)."
     ]
   }
