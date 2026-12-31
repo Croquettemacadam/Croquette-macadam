@@ -249,6 +249,7 @@
     slot.innerHTML = u
       ? '<span class="user-chip" title="' + esc(ROLE_LABEL[u.role] || '') + '">' + esc(u.name) + '</span><button class="btn btn-ghost btn-sm" type="button" data-logout>Déconnexion</button>'
       : '<button class="btn btn-ghost btn-sm" type="button" data-login>Connexion</button>';
+    document.querySelectorAll('#site-header a[href^="benevoles.html"]').forEach(function (a) { a.setAttribute('href', u ? 'benevoles.html#espace' : 'benevoles.html'); });
     var management = document.getElementById('management-nav');
     if (management) management.hidden = !(u && ['president', 'admin', 'photographe'].indexOf(u.role) >= 0);
   }
@@ -320,7 +321,20 @@
         var btn = form.querySelector('[type=submit]');
         btn.disabled = true;
         B.login(form.elements.username.value, form.elements.code.value)
-          .then(function () { form.reset(); dlg.close(); toast('Connexion réussie.'); })
+          .then(function () {
+            form.reset(); dlg.close();
+            if (/(^|\/)benevoles(\.html)?$/.test(location.pathname)) {
+              /* déjà sur la page Bénévoles : on descend directement sur le planning */
+              var esp = document.getElementById('espace');
+              if (esp && esp.scrollIntoView) esp.scrollIntoView({ behavior: 'smooth' });
+              toast('Connexion réussie.');
+            } else if (/(^|\/)gestion(\.html)?$/.test(location.pathname)) {
+              toast('Connexion réussie.');
+            } else {
+              /* depuis une page publique : direct sur l'espace bénévoles (planning, ou mot de passe à choisir à la 1re connexion) */
+              window.CM.redirectTo('benevoles.html#espace');
+            }
+          })
           .catch(function (x) { err.textContent = x.message; })
           .then(function () { btn.disabled = false; });
       });
@@ -457,6 +471,7 @@
 
   window.CM = {
     C: C, CFG: CFG, esc: esc, rich: rich, get: get, photoFigure: photoFigure, collage: collage, fmtDate: fmtDate, bind: bind,
+    redirectTo: function (url) { window.location.assign(url); },
     animateCounters: animateCounters, toast: toast, openLogin: openLogin, openVideo: openVideo, demoNotice: demoNotice,
     ROLE_LABEL: ROLE_LABEL, ready: ready, initError: null,
     photoSlots: PHOTO_SLOTS, photoMap: function () { return photoMap; }, refreshPhotos: loadPhotos
